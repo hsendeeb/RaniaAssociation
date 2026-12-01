@@ -323,7 +323,7 @@ function toggleLesson(lesson: Lesson): void {
         <!-- Sidebar -->
         <aside class="space-y-6 lg:sticky lg:top-24 lg:self-start">
             <div class="rounded-2xl border border-border bg-card p-6 shadow-sm">
-                <div class="flex items-baseline justify-between">
+                <div v-if="props.enrollment?.status?.value !== 'active'" class="flex items-baseline justify-between">
                     <span v-if="props.course.is_free" class="text-2xl font-extrabold text-brand-700">مجاني</span>
                     <span v-else class="text-2xl font-extrabold text-foreground" dir="ltr">
                         <span class="text-sm font-medium text-muted-foreground">$</span>{{ props.course.price }}

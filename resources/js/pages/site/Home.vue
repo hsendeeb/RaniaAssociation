@@ -31,52 +31,54 @@ const statCards = [
     <Head title="الرئيسية" />
 
     <!-- Hero -->
-    <section class="bg-hero-wash relative overflow-hidden">
-        <Container class="relative py-16 sm:py-20 lg:py-28">
-            <div class="grid items-center gap-12 lg:grid-cols-2">
-                <div class="animate-fade-up">
-                    <span
-                        class="inline-flex items-center gap-2 rounded-full border border-brand-200 bg-brand-50 px-3.5 py-1.5 text-sm font-medium text-brand-700"
+    <section class="relative isolate overflow-hidden bg-brand-950">
+        <img
+            src="/images/hero-bg.jpg"
+            alt=""
+            aria-hidden="true"
+            class="absolute inset-0 -z-20 h-full w-full object-cover object-center"
+            fetchpriority="high"
+            decoding="async"
+        />
+        <!-- Light tint everywhere, with a deeper fade at the bottom to keep the copy readable. -->
+        <div class="absolute inset-0 -z-10 bg-black/25"></div>
+        <div class="absolute inset-0 -z-10 bg-gradient-to-t from-black/90 via-black/55 to-black/15"></div>
+
+        <Container class="relative flex min-h-[34rem] items-end pb-14 pt-24 sm:min-h-[38rem] sm:pb-16 lg:min-h-[42rem] lg:pb-20">
+            <div class="max-w-3xl animate-fade-up">
+                <span
+                    class="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3.5 py-1.5 text-sm font-medium text-white backdrop-blur-sm"
+                >
+                    <Sparkles class="size-4 text-gold-300" />
+                    منصة تعليمية تابعة لجمعية رانيا
+                </span>
+                <h1
+                    class="mt-6 text-balance text-4xl font-extrabold leading-tight tracking-tight text-white drop-shadow-[0_2px_16px_rgba(0,0,0,0.45)] sm:text-5xl lg:text-6xl"
+                >
+                    نتعلّم، نُبدع، <span class="text-brand-300">ونبني المستقبل</span>
+                </h1>
+                <p class="mt-6 max-w-xl text-base leading-relaxed text-white/80 sm:text-lg">
+                    برامج ودورات تدريبية معتمدة بإشراف نخبة من المدربين، مصمّمة لتنمية المهارات وبناء المعرفة وخدمة المجتمع.
+                </p>
+                <div class="mt-8 flex flex-wrap gap-3">
+                    <Link
+                        :href="route('courses.index')"
+                        class="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-semibold text-brand-800 shadow-lg shadow-black/20 transition hover:bg-sand-100"
                     >
-                        <Sparkles class="size-4" />
-                        منصة تعليمية تابعة لجمعية رانيا
-                    </span>
-                    <h1 class="mt-6 text-balance text-4xl font-extrabold leading-tight tracking-tight text-foreground sm:text-5xl lg:text-6xl">
-                        نتعلّم، نُبدع، <span class="text-brand-700">ونبني المستقبل</span>
-                    </h1>
-                    <p class="mt-6 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-                        برامج ودورات تدريبية معتمدة بإشراف نخبة من المدربين، مصمّمة لتنمية المهارات وبناء المعرفة وخدمة المجتمع.
-                    </p>
-                    <div class="mt-8 flex flex-wrap gap-3">
-                        <Link
-                            :href="route('courses.index')"
-                            class="inline-flex items-center gap-2 rounded-xl bg-brand-700 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-800"
-                        >
-                            تصفّح الدورات
-                            <ArrowLeft class="size-4" />
-                        </Link>
-                        <Link
-                            :href="route('about')"
-                            class="inline-flex items-center rounded-xl border border-border bg-card px-5 py-3 text-sm font-semibold text-foreground transition hover:border-brand-300 hover:text-brand-700"
-                        >
-                            تعرّف علينا
-                        </Link>
-                    </div>
+                        تصفّح الدورات
+                        <ArrowLeft class="size-4" />
+                    </Link>
+                    <Link
+                        :href="route('about')"
+                        class="inline-flex items-center rounded-xl border border-white/30 bg-white/10 px-5 py-3 text-sm font-semibold text-white backdrop-blur-sm transition hover:bg-white/20"
+                    >
+                        تعرّف علينا
+                    </Link>
                 </div>
 
-                <div class="relative hidden lg:block">
-                    <div class="relative aspect-[4/3] overflow-hidden rounded-3xl border border-border bg-card shadow-xl">
-                        <img src="/images/hero.png" alt="جمعية رانيا" class="h-full w-full object-cover" />
-                    </div>
-                    <div class="absolute -bottom-6 -start-6 flex items-center gap-3 rounded-2xl border border-border bg-card p-4 shadow-lg">
-                        <span class="flex size-11 items-center justify-center rounded-xl bg-gold-100 text-gold-600">
-                            <ShieldCheck class="size-5" />
-                        </span>
-                        <div>
-                            <p class="text-sm font-bold text-foreground">شهادات معتمدة</p>
-                            <p class="text-xs text-muted-foreground">من جمعية رانيا</p>
-                        </div>
-                    </div>
+                <div class="mt-6 inline-flex items-center gap-2.5 rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-xs font-medium text-white/90 backdrop-blur-sm">
+                    <ShieldCheck class="size-4 text-gold-300" />
+                    شهادات معتمدة من جمعية رانيا
                 </div>
             </div>
         </Container>
