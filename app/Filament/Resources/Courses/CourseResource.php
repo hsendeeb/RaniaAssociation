@@ -13,6 +13,7 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 use UnitEnum;
 
 class CourseResource extends Resource
@@ -46,6 +47,18 @@ class CourseResource extends Resource
         return [
             //
         ];
+    }
+
+    public static function getEloquentQuery(): Builder
+    {
+        $query = parent::getEloquentQuery();
+        $user = auth()->user();
+
+        if ($user && $user->is_teacher && ! $user->is_admin) {
+            $query->where('instructor_id', $user->instructor?->id);
+        }
+
+        return $query;
     }
 
     public static function getPages(): array

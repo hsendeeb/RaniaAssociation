@@ -21,7 +21,15 @@ class LessonForm
                     ->components([
                         Select::make('course_id')
                             ->label('الدورة')
-                            ->relationship('course', 'title')
+                            ->relationship('course', 'title', function ($query) {
+                                $user = auth()->user();
+
+                                if ($user && $user->is_teacher && ! $user->is_admin) {
+                                    $query->where('instructor_id', $user->instructor?->id);
+                                }
+
+                                return $query;
+                            })
                             ->searchable()
                             ->preload()
                             ->required(),

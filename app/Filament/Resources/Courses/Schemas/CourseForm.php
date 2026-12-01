@@ -55,7 +55,8 @@ class CourseForm
                             ->label('المدرّب')
                             ->relationship('instructor', 'name')
                             ->searchable()
-                            ->preload(),
+                            ->preload()
+                            ->visible(fn () => auth()->user()?->is_admin ?? false),
                         Textarea::make('summary')
                             ->label('الملخص')
                             ->rows(3)

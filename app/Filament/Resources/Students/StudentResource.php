@@ -48,6 +48,11 @@ class StudentResource extends Resource
         ];
     }
 
+    public static function canAccess(): bool
+    {
+        return auth()->user()?->is_admin ?? false;
+    }
+
     public static function getPages(): array
     {
         return [

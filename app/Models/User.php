@@ -26,6 +26,7 @@ class User extends Authenticatable implements FilamentUser
         'email',
         'password',
         'is_admin',
+        'is_teacher',
     ];
 
     /**
@@ -49,6 +50,7 @@ class User extends Authenticatable implements FilamentUser
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'is_admin' => 'boolean',
+            'is_teacher' => 'boolean',
         ];
     }
 
@@ -57,7 +59,17 @@ class User extends Authenticatable implements FilamentUser
      */
     public function canAccessPanel(Panel $panel): bool
     {
-        return $this->is_admin;
+        return $this->is_admin || $this->is_teacher;
+    }
+
+    /**
+     * ملف المدرّب المرتبط بحساب المستخدم (إن وُجد).
+     *
+     * @return HasOne<Instructor, $this>
+     */
+    public function instructor(): HasOne
+    {
+        return $this->hasOne(Instructor::class);
     }
 
     /**

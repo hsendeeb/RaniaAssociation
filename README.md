@@ -60,7 +60,7 @@ php artisan db:seed --class=DemoContentSeeder
 | Model         | Table         | Notes                                                   |
 | ------------- | ------------- | ------------------------------------------------------- |
 | `Category`    | categories    | Course categories (slug, active flag, sort order)        |
-| `Instructor`  | instructors   | Teachers/professors, optional avatar                     |
+| `Instructor`  | instructors   | Teachers/professors, optional avatar, optional `user_id` link to a teacher account |
 | `Course`      | courses       | Belongs to category + instructor, level/status/price     |
 | `Lesson`      | lessons       | Ordered lessons inside a course                          |
 | `Student`     | students      | May link to a `User` account, guardian info              |
@@ -207,8 +207,7 @@ php artisan serve                         # only if not using Herd
 2. ✅ **Enrollment flow** — done. Account-based enrolment: students register/log in,
    request a course (status `pending`), the admin approves it in Filament, and the
    student tracks it on **لوحتي**. See *Enrollment flow* below.
-3. **Roles & permissions** — `spatie/laravel-permission` (or a `role` column) to add
-   editor/support roles alongside `is_admin`.
+3. ✅ **Roles & permissions (teacher)** — implemented. `users` has `is_teacher`; `instructors` links to a `User` via `user_id`. Teachers log into the same `/admin` panel and can create/edit/delete only their own courses and lessons (scoped via `getEloquentQuery()` + policies). Admin-only resources (categories, students, enrollments, instructors) are hidden from teachers. Course `instructor_id` is auto-assigned on create. Slugs auto-generate. Remaining: editor/support roles, spatie/laravel-permission if finer-grained permissions are needed.
 4. **Media** — course covers and avatars use the `public` disk; consider a CDN/S3 driver
    for production.
 5. **Payments** — integrate a payment gateway that supports Lebanon (e.g. PayTabs,

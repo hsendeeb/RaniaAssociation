@@ -5,8 +5,11 @@ namespace Tests\Feature;
 use App\Enums\StudentStatus;
 use App\Filament\Resources\Courses\Pages\CreateCourse;
 use App\Filament\Resources\Courses\Pages\EditCourse;
+use App\Filament\Resources\Lessons\Pages\CreateLesson;
 use App\Filament\Resources\Students\Pages\CreateStudent;
 use App\Models\Course;
+use App\Models\Instructor;
+use App\Models\Lesson;
 use App\Models\Student;
 use App\Models\User;
 use Filament\Facades\Filament;
@@ -137,6 +140,65 @@ class AdminPanelTest extends TestCase
             'id' => $course->id,
             'title' => 'New title',
             'slug' => 'stable-slug',
+        ]);
+    }
+
+    public function test_teacher_can_create_a_course_assigned_to_themselves(): void
+    {
+        Filament::setCurrentPanel(Filament::getPanel('admin'));
+
+        $teacher = User::factory()->create(['is_teacher' => true]);
+        $instructor = Instructor::factory()->create(['user_id' => $teacher->id]);
+
+        Livewire::actingAs($teacher)
+            ->test(CreateCourse::class)
+            ->fillForm(['title' => 'دورة المدرّب'])
+            ->call('create')
+            ->assertHasNoFormErrors();
+
+        $this->assertDatabaseHas('courses', [
+            'title' => 'دورة المدرّب',
+            'instructor_id' => $instructor->id,
+        ]);
+    }
+
+    public function test_teacher_cannot_edit_another_teachers_course(): void
+    {
+        Filament::setCurrentPanel(Filament::getPanel('admin'));
+
+        $owner = User::factory()->create(['is_teacher' => true]);
+        $ownerInstructor = Instructor::factory()->create(['user_id' => $owner->id]);
+        $otherTeacher = User::factory()->create(['is_teacher' => true]);
+        Instructor::factory()->create(['user_id' => $otherTeacher->id]);
+
+        $course = Course::factory()->create(['instructor_id' => $ownerInstructor->id]);
+
+        Livewire::actingAs($otherTeacher)
+            ->test(EditCourse::class, ['record' => $course->getRouteKey()])
+            ->assertNotFound();
+    }
+
+    public function test_teacher_can_create_a_lesson_for_their_own_course(): void
+    {
+        Filament::setCurrentPanel(Filament::getPanel('admin'));
+
+        $teacher = User::factory()->create(['is_teacher' => true]);
+        $instructor = Instructor::factory()->create(['user_id' => $teacher->id]);
+        $course = Course::factory()->create(['instructor_id' => $instructor->id]);
+
+        Livewire::actingAs($teacher)
+            ->test(CreateLesson::class)
+            ->fillForm([
+                'course_id' => $course->id,
+                'title' => 'درس المتغيرات',
+                'is_published' => true,
+            ])
+            ->call('create')
+            ->assertHasNoFormErrors();
+
+        $this->assertDatabaseHas('lessons', [
+            'course_id' => $course->id,
+            'title' => 'درس المتغيرات',
         ]);
     }
 }
