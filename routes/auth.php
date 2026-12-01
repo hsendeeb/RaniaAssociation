@@ -4,6 +4,7 @@ use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\ConfirmablePasswordController;
 use App\Http\Controllers\Auth\EmailVerificationNotificationController;
 use App\Http\Controllers\Auth\EmailVerificationPromptController;
+use App\Http\Controllers\Auth\GoogleController;
 use App\Http\Controllers\Auth\NewPasswordController;
 use App\Http\Controllers\Auth\PasswordResetLinkController;
 use App\Http\Controllers\Auth\RegisteredUserController;
@@ -32,6 +33,20 @@ Route::middleware('guest')->group(function () {
 
     Route::post('reset-password', [NewPasswordController::class, 'store'])
         ->name('password.store');
+
+    // Google OAuth (Laravel Socialite) - only provider supported
+    Route::get('auth/google', [GoogleController::class, 'redirect'])->name('auth.google');
+    Route::get('auth/google/redirect', [GoogleController::class, 'redirect'])->name('auth.google.redirect');
+    Route::get('auth/google/callback', [GoogleController::class, 'callback'])->name('auth.google.callback');
+
+    Route::get('login/google', [GoogleController::class, 'redirect'])->name('login.google');
+    Route::get('register/google', [GoogleController::class, 'redirect'])->name('register.google');
+
+    Route::get('google/redirect', [GoogleController::class, 'redirect'])->name('google.redirect');
+    Route::get('google/callback', [GoogleController::class, 'callback'])->name('google.callback');
+
+    Route::get('auth/{provider}', [GoogleController::class, 'redirect'])->where('provider', 'google')->name('socialite.redirect');
+    Route::get('auth/{provider}/callback', [GoogleController::class, 'callback'])->where('provider', 'google')->name('socialite.callback');
 });
 
 Route::middleware('auth')->group(function () {

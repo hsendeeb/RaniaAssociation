@@ -27,6 +27,11 @@ class User extends Authenticatable implements FilamentUser
         'password',
         'is_admin',
         'is_teacher',
+        'google_id',
+        'google_token',
+        'google_refresh_token',
+        'avatar',
+        'email_verified_at',
     ];
 
     /**
@@ -37,6 +42,8 @@ class User extends Authenticatable implements FilamentUser
     protected $hidden = [
         'password',
         'remember_token',
+        'google_token',
+        'google_refresh_token',
     ];
 
     /**
@@ -63,7 +70,7 @@ class User extends Authenticatable implements FilamentUser
     }
 
     /**
-     * ملف المدرّب المرتبط بحساب المستخدم (إن وُجد).
+     * U.U,U? OU,U.O_O?U`O" OU,U.O?O?O"O? O"O-O3OO" OU,U.O3O?OrO_U. (O?U+ U^U?O?O_).
      *
      * @return HasOne<Instructor, $this>
      */
@@ -73,7 +80,7 @@ class User extends Authenticatable implements FilamentUser
     }
 
     /**
-     * ملف الطالب المرتبط بحساب المستخدم (إن وُجد).
+     * U.U,U? OU,O?OU,O" OU,U.O?O?O"O? O"O-O3OO" OU,U.O3O?OrO_U. (O?U+ U^U?O?O_).
      *
      * @return HasOne<Student, $this>
      */
