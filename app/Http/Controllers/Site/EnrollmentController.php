@@ -36,12 +36,6 @@ class EnrollmentController extends Controller
                 ->with('error', 'أنت مسجّل في هذه الدورة بالفعل.');
         }
 
-        if (! $course->hasAvailableSeats()) {
-            return redirect()
-                ->route('courses.show', $course->slug)
-                ->with('error', 'عذرًا، اكتمل عدد المقاعد في هذه الدورة.');
-        }
-
         return Inertia::render('site/Courses/Enroll', [
             'course' => new CourseResource(
                 $course->load(['category', 'instructor'])->loadCount('lessons'),
@@ -91,10 +85,6 @@ class EnrollmentController extends Controller
 
         if ($this->studentFor($request->user())?->enrollmentFor($course)) {
             return back()->with('error', 'أنت مسجّل في هذه الدورة بالفعل.');
-        }
-
-        if (! $course->hasAvailableSeats()) {
-            return back()->with('error', 'عذرًا، اكتمل عدد المقاعد في هذه الدورة.');
         }
 
         $student = $this->resolveStudent($request->user(), $validated);

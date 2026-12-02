@@ -92,4 +92,32 @@ class GoogleAuthTest extends TestCase
         $this->assertSame('google-999', $existing->fresh()->google_id);
         Mail::assertNothingQueued();
     }
+
+    public function test_google_callback_redirects_teachers_to_the_admin_panel(): void
+    {
+        Mail::fake();
+
+        $teacher = User::factory()->create([
+            'email' => 'teacher@example.com',
+            'is_teacher' => true,
+        ]);
+
+        $fakeUser = SocialiteUser::fake([
+            'id' => 'google-teacher',
+            'name' => 'Teacher',
+            'email' => 'teacher@example.com',
+            'avatar' => 'https://example.com/avatar.jpg',
+        ]);
+        $fakeUser->token = 'google-token';
+
+        $provider = Mockery::mock(Provider::class);
+        $provider->shouldReceive('user')->andReturn($fakeUser);
+
+        Socialite::shouldReceive('driver')->with('google')->andReturn($provider);
+
+        $response = $this->get(route('auth.google.callback'));
+
+        $this->assertAuthenticatedAs($teacher->fresh());
+        $response->assertRedirect(route('filament.admin.pages.dashboard'));
+    }
 }

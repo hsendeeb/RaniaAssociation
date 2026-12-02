@@ -56,7 +56,6 @@ class DemoContentSeeder extends Seeder
                 'status' => CourseStatus::Published,
                 'starts_at' => now()->addWeek()->toDateString(),
                 'duration_hours' => 20,
-                'capacity' => 30,
                 'is_featured' => true,
             ],
         );
@@ -72,7 +71,6 @@ class DemoContentSeeder extends Seeder
                 'price' => 150,
                 'status' => CourseStatus::Draft,
                 'duration_hours' => 24,
-                'capacity' => 20,
             ],
         );
 

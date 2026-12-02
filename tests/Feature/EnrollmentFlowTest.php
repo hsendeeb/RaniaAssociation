@@ -41,6 +41,16 @@ class EnrollmentFlowTest extends TestCase
             );
     }
 
+    public function test_teachers_cannot_open_the_enrollment_form(): void
+    {
+        $course = Course::factory()->published()->create();
+        $teacher = User::factory()->create(['is_teacher' => true]);
+
+        $this->actingAs($teacher)
+            ->get(route('enrollments.create', $course->slug))
+            ->assertRedirect(route('filament.admin.pages.dashboard'));
+    }
+
     public function test_enrolling_creates_a_student_and_a_pending_enrollment(): void
     {
         $user = User::factory()->create();
@@ -160,30 +170,6 @@ class EnrollmentFlowTest extends TestCase
         $this->assertDatabaseCount('enrollments', 1);
     }
 
-    public function test_full_courses_cannot_be_enrolled(): void
-    {
-        $course = Course::factory()->published()->create(['capacity' => 1]);
-
-        Enrollment::factory()->create([
-            'course_id' => $course->id,
-            'status' => EnrollmentStatus::Pending,
-        ]);
-
-        $user = User::factory()->create();
-
-        $this->actingAs($user)
-            ->from(route('enrollments.create', $course->slug))
-            ->post(route('enrollments.store', $course->slug), [
-                'name' => 'سارة',
-                'email' => 'sara@example.com',
-                'phone_country' => 'LB',
-                'phone' => '0511111111',
-            ])
-            ->assertSessionHas('error');
-
-        $this->assertDatabaseCount('enrollments', 1);
-    }
-
     public function test_students_can_cancel_their_pending_enrollment(): void
     {
         $user = User::factory()->create();
@@ -290,7 +276,6 @@ class EnrollmentFlowTest extends TestCase
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->where('enrollment.status.value', EnrollmentStatus::Pending->value)
-                ->where('availableSeats', true)
             );
     }
 

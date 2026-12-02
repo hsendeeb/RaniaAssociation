@@ -31,7 +31,6 @@ class CourseResource extends JsonResource
             'price' => (float) $this->price,
             'is_free' => (float) $this->price <= 0,
             'duration_hours' => $this->duration_hours,
-            'capacity' => $this->capacity,
             'is_featured' => (bool) $this->is_featured,
             'starts_at' => $this->starts_at?->toDateString(),
             'ends_at' => $this->ends_at?->toDateString(),

@@ -39,7 +39,6 @@ class DashboardController extends Controller
                 'active' => $enrollments->where('status', EnrollmentStatus::Active)->count(),
                 'completed' => $enrollments->where('status', EnrollmentStatus::Completed)->count(),
             ],
-            'isAdmin' => (bool) $user->is_admin,
         ]);
     }
 }

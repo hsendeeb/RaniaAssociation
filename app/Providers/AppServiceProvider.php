@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\Filament\Auth\LogoutResponse;
+use Filament\Auth\Http\Responses\Contracts\LogoutResponse as LogoutResponseContract;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\ServiceProvider;
 
@@ -12,7 +14,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        // Filament defaults to the panel login page after logout. Send all
+        // users (teachers and admins included) to the public home page instead.
+        $this->app->bind(LogoutResponseContract::class, LogoutResponse::class);
     }
 
     /**

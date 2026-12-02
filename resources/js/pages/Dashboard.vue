@@ -5,7 +5,7 @@ import StatusBadge from '@/components/site/StatusBadge.vue';
 import SiteLayout from '@/layouts/site/SiteLayout.vue';
 import type { Enrollment, EnrollmentStats } from '@/types/site';
 import { Head, Link, router, usePage } from '@inertiajs/vue3';
-import { ArrowLeft, BookOpen, CheckCircle2, Clock, GraduationCap, LayoutDashboard, LogOut, Trash2, UserCog } from 'lucide-vue-next';
+import { ArrowLeft, BookOpen, CheckCircle2, Clock, GraduationCap, LogOut, Trash2, UserCog } from 'lucide-vue-next';
 import { computed } from 'vue';
 import { route } from 'ziggy-js';
 
@@ -14,7 +14,6 @@ defineOptions({ layout: SiteLayout });
 const props = defineProps<{
     enrollments: Enrollment[];
     stats: EnrollmentStats;
-    isAdmin: boolean;
 }>();
 
 const page = usePage();
@@ -47,14 +46,6 @@ function cancel(enrollment: Enrollment): void {
                 <h1 class="mt-2 text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl">مرحبًا، {{ userName }}</h1>
                 <p class="mt-2 text-base text-muted-foreground">تابع دوراتك وحالة تسجيلاتك من مكان واحد.</p>
             </div>
-            <Link
-                v-if="props.isAdmin"
-                :href="route('filament.admin.pages.dashboard')"
-                class="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-4 py-2.5 text-sm font-semibold text-foreground transition hover:border-brand-300 hover:text-brand-700"
-            >
-                <LayoutDashboard class="size-4" />
-                لوحة الإدارة
-            </Link>
         </Container>
     </section>
 

@@ -9,7 +9,6 @@ use App\Filament\Resources\Lessons\Pages\CreateLesson;
 use App\Filament\Resources\Students\Pages\CreateStudent;
 use App\Models\Course;
 use App\Models\Instructor;
-use App\Models\Lesson;
 use App\Models\Student;
 use App\Models\User;
 use Filament\Facades\Filament;
@@ -41,6 +40,15 @@ class AdminPanelTest extends TestCase
     public function test_admins_can_view_the_dashboard(): void
     {
         $this->actingAs($this->admin())->get('/admin')->assertOk();
+    }
+
+    public function test_logging_out_of_the_admin_panel_redirects_to_the_home_page(): void
+    {
+        $response = $this->actingAs($this->admin())
+            ->post(route('filament.admin.auth.logout'));
+
+        $this->assertGuest();
+        $response->assertRedirect('/');
     }
 
     public function test_admins_can_open_every_resource_list_and_create_page(): void
@@ -141,6 +149,18 @@ class AdminPanelTest extends TestCase
             'title' => 'New title',
             'slug' => 'stable-slug',
         ]);
+    }
+
+    public function test_teacher_course_form_does_not_ask_for_student_capacity(): void
+    {
+        Filament::setCurrentPanel(Filament::getPanel('admin'));
+
+        $teacher = User::factory()->create(['is_teacher' => true]);
+        Instructor::factory()->create(['user_id' => $teacher->id]);
+
+        Livewire::actingAs($teacher)
+            ->test(CreateCourse::class)
+            ->assertFormFieldDoesNotExist('capacity');
     }
 
     public function test_teacher_can_create_a_course_assigned_to_themselves(): void

@@ -100,10 +100,6 @@ class CourseForm
                             ->label('عدد الساعات')
                             ->numeric()
                             ->minValue(0),
-                        TextInput::make('capacity')
-                            ->label('السعة (عدد الطلاب)')
-                            ->numeric()
-                            ->minValue(0),
                         Toggle::make('is_featured')
                             ->label('دورة مميّزة')
                             ->default(false),

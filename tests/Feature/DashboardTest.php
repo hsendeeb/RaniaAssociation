@@ -24,4 +24,22 @@ class DashboardTest extends TestCase
         $response = $this->get('/dashboard');
         $response->assertStatus(200);
     }
+
+    public function test_teachers_are_redirected_away_from_the_student_dashboard(): void
+    {
+        $teacher = User::factory()->create(['is_teacher' => true]);
+
+        $this->actingAs($teacher)
+            ->get('/dashboard')
+            ->assertRedirect(route('filament.admin.pages.dashboard'));
+    }
+
+    public function test_admins_are_redirected_away_from_the_student_dashboard(): void
+    {
+        $admin = User::factory()->create(['is_admin' => true]);
+
+        $this->actingAs($admin)
+            ->get('/dashboard')
+            ->assertRedirect(route('filament.admin.pages.dashboard'));
+    }
 }

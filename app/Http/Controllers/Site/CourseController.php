@@ -97,7 +97,6 @@ class CourseController extends Controller
         return Inertia::render('site/Courses/Show', [
             'course' => new CourseResource($course),
             'relatedCourses' => CourseResource::collection($relatedCourses),
-            'availableSeats' => $course->hasAvailableSeats(),
             'enrollment' => $enrollment ? new EnrollmentResource($enrollment) : null,
             'canViewContent' => $canViewContent,
         ]);

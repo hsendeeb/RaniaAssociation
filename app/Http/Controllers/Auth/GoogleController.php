@@ -91,6 +91,10 @@ class GoogleController extends Controller
 
         Auth::login($user, true);
 
+        if ($user->isStaff()) {
+            return redirect()->to(route('filament.admin.pages.dashboard'));
+        }
+
         return redirect()->intended(route('dashboard'));
     }
 

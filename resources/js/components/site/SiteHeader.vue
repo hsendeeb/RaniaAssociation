@@ -1,13 +1,7 @@
 <script setup lang="ts">
 import Container from '@/components/site/Container.vue';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import {
-    DropdownMenu,
-    DropdownMenuContent,
-    DropdownMenuItem,
-    DropdownMenuSeparator,
-    DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { useInitials } from '@/composables/useInitials';
 import type { User } from '@/types';
 import { Link, usePage } from '@inertiajs/vue3';
@@ -27,6 +21,9 @@ const navItems = [
 
 const currentPath = computed(() => page.url.split('?')[0]);
 const user = computed(() => (page.props.auth?.user as User | null) ?? null);
+const isStaff = computed(() => Boolean(user.value?.is_admin || user.value?.is_teacher));
+const dashboardUrl = computed(() => (isStaff.value ? route('filament.admin.pages.dashboard') : route('dashboard')));
+const dashboardLabel = computed(() => (isStaff.value ? 'لوحة التحكم' : 'لوحتي'));
 
 const { getInitials } = useInitials();
 
@@ -40,11 +37,7 @@ function isActive(path: string): boolean {
         <Container>
             <div class="flex h-16 items-center justify-between gap-4 lg:h-20">
                 <Link :href="route('home')" class="flex items-center gap-2.5" @click="open = false">
-                    <img
-                        src="/images/logo.jpeg"
-                        alt="جمعية رانيا"
-                        class="size-10 shrink-0 rounded-xl object-cover"
-                    />
+                    <img src="/images/logo.jpeg" alt="جمعية رانيا" class="size-10 shrink-0 rounded-xl object-cover" />
                     <span class="flex flex-col leading-none">
                         <span class="text-base font-extrabold text-foreground">جمعية رانيا</span>
                         <span class="mt-1 text-xs text-muted-foreground">منصة تعليمية</span>
@@ -82,9 +75,9 @@ function isActive(path: string): boolean {
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end" class="w-52">
                             <DropdownMenuItem :as-child="true">
-                                <Link :href="route('dashboard')" class="flex w-full items-center gap-2">
+                                <Link :href="dashboardUrl" class="flex w-full items-center gap-2">
                                     <LayoutDashboard class="size-4" />
-                                    لوحتي
+                                    {{ dashboardLabel }}
                                 </Link>
                             </DropdownMenuItem>
                             <DropdownMenuSeparator />
@@ -154,12 +147,12 @@ function isActive(path: string): boolean {
                                 </div>
                             </div>
                             <Link
-                                :href="route('dashboard')"
+                                :href="dashboardUrl"
                                 class="flex items-center justify-center gap-2 rounded-lg border border-border px-4 py-2.5 text-sm font-semibold text-foreground transition hover:border-brand-300 hover:text-brand-700"
                                 @click="open = false"
                             >
                                 <LayoutDashboard class="size-4" />
-                                لوحتي
+                                {{ dashboardLabel }}
                             </Link>
                         </template>
                         <template v-else>

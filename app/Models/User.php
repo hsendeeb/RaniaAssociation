@@ -65,11 +65,22 @@ class User extends Authenticatable implements FilamentUser
     }
 
     /**
+     * Determine whether the user is a staff member (admin or teacher).
+     *
+     * A user can be either a student or a staff member; staff accounts belong
+     * in the Filament panel and must not enter the student portal.
+     */
+    public function isStaff(): bool
+    {
+        return $this->is_admin || $this->is_teacher;
+    }
+
+    /**
      * Determine whether the user may access the given Filament panel.
      */
     public function canAccessPanel(Panel $panel): bool
     {
-        return $this->is_admin || $this->is_teacher;
+        return $this->isStaff();
     }
 
     /**

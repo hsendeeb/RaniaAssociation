@@ -32,7 +32,6 @@ class CourseFactory extends Factory
             'price' => $this->faker->randomElement([0, 50, 100, 150, 200]),
             'status' => CourseStatus::Draft,
             'duration_hours' => $this->faker->numberBetween(5, 60),
-            'capacity' => $this->faker->numberBetween(10, 50),
             'is_featured' => false,
         ];
     }

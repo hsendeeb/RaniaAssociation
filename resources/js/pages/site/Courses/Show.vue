@@ -5,7 +5,7 @@ import StatusBadge from '@/components/site/StatusBadge.vue';
 import SiteLayout from '@/layouts/site/SiteLayout.vue';
 import type { Course, Enrollment, Lesson } from '@/types/site';
 import { Head, Link, usePage } from '@inertiajs/vue3';
-import { ArrowLeft, BookOpen, CalendarDays, Clock, GraduationCap, Layers, Lock, LogIn, Paperclip, PlayCircle, UserCog, Users } from 'lucide-vue-next';
+import { ArrowLeft, BookOpen, CalendarDays, Clock, GraduationCap, Layers, Lock, Paperclip, PlayCircle, UserCog, Users } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 
 defineOptions({ layout: SiteLayout });
@@ -15,7 +15,6 @@ const page = usePage();
 const props = defineProps<{
     course: Course;
     relatedCourses: Course[];
-    availableSeats: boolean;
     enrollment: Enrollment | null;
     canViewContent: boolean;
 }>();
@@ -216,27 +215,16 @@ function toggleLesson(lesson: Lesson): void {
                             يظهر محتوى الدورة للطلاب المقبولين فقط. سجّل في الدورة وسيُفتح المحتوى بعد موافقة الإدارة.
                         </p>
                         <Link
-                            v-if="props.availableSeats"
                             :href="route('enrollments.create', props.course.slug)"
                             class="mt-5 inline-flex items-center gap-2 rounded-xl bg-brand-700 px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-brand-800"
                         >
                             سجّل في الدورة
                             <ArrowLeft class="size-4" />
                         </Link>
-                        <span
-                            v-else
-                            class="mt-5 inline-flex items-center rounded-xl bg-muted px-5 py-2.5 text-sm font-bold text-muted-foreground"
-                        >
-                            الدورة ممتلئة
-                        </span>
                         <div v-if="isGuest" class="mt-3 flex items-center justify-center gap-3 text-xs text-muted-foreground">
-                            <Link :href="route('login')" class="font-semibold text-brand-700 hover:text-brand-800">
-                                تسجيل الدخول
-                            </Link>
+                            <Link :href="route('login')" class="font-semibold text-brand-700 hover:text-brand-800"> تسجيل الدخول </Link>
                             <span>•</span>
-                            <Link :href="route('register')" class="font-semibold text-brand-700 hover:text-brand-800">
-                                إنشاء حساب جديد
-                            </Link>
+                            <Link :href="route('register')" class="font-semibold text-brand-700 hover:text-brand-800"> إنشاء حساب جديد </Link>
                         </div>
                     </template>
                 </div>
@@ -362,22 +350,13 @@ function toggleLesson(lesson: Lesson): void {
                 <!-- Not enrolled -->
                 <template v-else>
                     <Link
-                        v-if="props.availableSeats"
                         :href="route('enrollments.create', props.course.slug)"
                         class="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-brand-700 px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-brand-800"
                     >
                         سجّل في الدورة
                         <ArrowLeft class="size-4" />
                     </Link>
-                    <span
-                        v-else
-                        class="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-muted px-5 py-3 text-sm font-bold text-muted-foreground"
-                    >
-                        الدورة ممتلئة
-                    </span>
-                    <p class="mt-3 text-center text-xs text-muted-foreground">
-                        {{ props.availableSeats ? 'سيصلك رد الإدارة بعد مراجعة طلب تسجيلك.' : 'يمكنك التواصل معنا للانضمام إلى قائمة الانتظار.' }}
-                    </p>
+                    <p class="mt-3 text-center text-xs text-muted-foreground">سيصلك رد الإدارة بعد مراجعة طلب تسجيلك.</p>
                 </template>
 
                 <dl class="mt-6 space-y-3 border-t border-border pt-5 text-sm">
@@ -396,10 +375,6 @@ function toggleLesson(lesson: Lesson): void {
                     <div v-if="props.course.starts_at" class="flex items-center justify-between">
                         <dt class="inline-flex items-center gap-2 text-muted-foreground"><CalendarDays class="size-4" /> تاريخ البدء</dt>
                         <dd class="font-medium text-foreground" dir="ltr">{{ props.course.starts_at }}</dd>
-                    </div>
-                    <div v-if="props.course.capacity" class="flex items-center justify-between">
-                        <dt class="inline-flex items-center gap-2 text-muted-foreground"><Users class="size-4" /> المقاعد</dt>
-                        <dd class="font-medium text-foreground">{{ props.course.capacity }}</dd>
                     </div>
                 </dl>
             </div>

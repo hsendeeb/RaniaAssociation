@@ -49,7 +49,6 @@ export interface Course {
     price: number;
     is_free: boolean;
     duration_hours: number | null;
-    capacity: number | null;
     is_featured: boolean;
     starts_at: string | null;
     ends_at: string | null;
