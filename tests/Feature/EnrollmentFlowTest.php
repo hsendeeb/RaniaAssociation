@@ -376,7 +376,7 @@ class EnrollmentFlowTest extends TestCase
         $course = Course::factory()->published()->create();
 
         // درس بلا فيديو: نص + مرفق فقط (الحالة التي كانت تظهر مقفلة خطأً).
-        Lesson::factory()->create([
+        $lesson = Lesson::factory()->create([
             'course_id' => $course->id,
             'title' => 'Variables&Datatypes',
             'video_url' => null,
@@ -399,7 +399,10 @@ class EnrollmentFlowTest extends TestCase
                 ->where('course.lessons.0.video_url', null)
                 ->where('course.lessons.0.content', '<p>المتغيرات وأنواع البيانات في لغة C</p>')
                 ->where('course.lessons.0.attachment', 'lessons/handout.docx')
-                ->where('course.lessons.0.attachment_url', Storage::disk('public')->url('lessons/handout.docx'))
+                ->where('course.lessons.0.attachment_url', route('lessons.attachment', [
+                    'course' => $course->slug,
+                    'lesson' => $lesson->id,
+                ]))
             );
     }
 }

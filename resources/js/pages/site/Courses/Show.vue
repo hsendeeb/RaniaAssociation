@@ -32,18 +32,32 @@ function lessonText(content: string | null): string {
     return (content ?? '').replace(/<[^>]*>/g, '').trim();
 }
 
+function isSafeHttpUrl(url: string | null): boolean {
+    if (!url) {
+        return false;
+    }
+
+    try {
+        const parsed = new URL(url, window.location.origin);
+
+        return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+    } catch {
+        return false;
+    }
+}
+
 /**
  * الدرس قابل للفتح إذا احتوى على فيديو أو نص أو مرفق.
  * الدرس الذي لا يحتوي على أي منها فقط هو الذي يظهر مقفلًا.
  */
 function hasLessonBody(lesson: Lesson): boolean {
-    return Boolean(lesson.video_url) || Boolean(lesson.attachment_url) || lessonText(lesson.content).length > 0;
+    return isSafeHttpUrl(lesson.video_url) || Boolean(lesson.attachment_url) || lessonText(lesson.content).length > 0;
 }
 
 const activeLessonId = ref<number | null>(null);
 
 function youtubeId(url: string | null): string | null {
-    if (!url) {
+    if (!isSafeHttpUrl(url) || !url) {
         return null;
     }
 
@@ -76,10 +90,14 @@ function isYoutube(url: string | null): boolean {
 }
 
 function videoSrc(url: string | null): string {
+    if (!isSafeHttpUrl(url) || !url) {
+        return '';
+    }
+
     const id = youtubeId(url);
 
     if (!id) {
-        return url ?? '';
+        return url;
     }
 
     const start = youtubeStart(url);
@@ -250,7 +268,7 @@ function toggleLesson(lesson: Lesson): void {
                                 <p v-if="lesson.duration_minutes" class="mt-0.5 text-xs text-muted-foreground">{{ lesson.duration_minutes }} دقيقة</p>
                             </div>
                             <PlayCircle
-                                v-if="lesson.video_url"
+                                v-if="isSafeHttpUrl(lesson.video_url)"
                                 class="size-5 shrink-0 text-brand-500 transition"
                                 :class="activeLessonId === lesson.id ? 'rotate-90' : ''"
                             />
@@ -259,7 +277,7 @@ function toggleLesson(lesson: Lesson): void {
                         </button>
 
                         <div v-if="activeLessonId === lesson.id" class="space-y-4 border-t border-border bg-muted/30 p-4">
-                            <div v-if="lesson.video_url">
+                            <div v-if="isSafeHttpUrl(lesson.video_url)">
                                 <div v-if="isYoutube(lesson.video_url)" class="aspect-video w-full overflow-hidden rounded-lg bg-black">
                                     <iframe
                                         :src="videoSrc(lesson.video_url)"
@@ -273,7 +291,7 @@ function toggleLesson(lesson: Lesson): void {
                                 <template v-else>
                                     <video :src="videoSrc(lesson.video_url)" controls class="w-full rounded-lg"></video>
                                     <a
-                                        :href="lesson.video_url"
+                                        :href="videoSrc(lesson.video_url)"
                                         target="_blank"
                                         rel="noopener noreferrer"
                                         class="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-brand-700 hover:text-brand-800"

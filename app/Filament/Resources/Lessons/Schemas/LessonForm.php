@@ -34,12 +34,28 @@ class LessonForm
                         TextInput::make('video_url')
                             ->label('رابط الفيديو')
                             ->url()
+                            ->rule('url:http,https')
                             ->maxLength(255),
                         FileUpload::make('attachment')
                             ->label('المرفق')
-                            ->disk('public')
-                            ->visibility('public')
-                            ->directory('lessons'),
+                            ->disk('local')
+                            ->visibility('private')
+                            ->directory('lessons')
+                            ->acceptedFileTypes([
+                                'application/pdf',
+                                'application/msword',
+                                'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+                                'application/vnd.ms-powerpoint',
+                                'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+                                'application/vnd.ms-excel',
+                                'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+                                'text/plain',
+                                'application/zip',
+                                'image/jpeg',
+                                'image/png',
+                                'image/webp',
+                            ])
+                            ->maxSize(20480),
                     ]),
                 Section::make('الإعدادات')
                     ->columns(3)

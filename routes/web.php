@@ -5,6 +5,7 @@ use App\Http\Controllers\Site\DashboardController;
 use App\Http\Controllers\Site\EnrollmentController;
 use App\Http\Controllers\Site\HomeController;
 use App\Http\Controllers\Site\InstructorController;
+use App\Http\Controllers\Site\LessonAttachmentController;
 use App\Http\Controllers\Site\PageController;
 use App\Http\Middleware\EnsureUserIsStudent;
 use Illuminate\Support\Facades\Route;
@@ -25,6 +26,11 @@ Route::get('/instructors/{instructor}', [InstructorController::class, 'show'])->
 Route::get('/about', [PageController::class, 'about'])->name('about');
 Route::get('/contact', [PageController::class, 'contact'])->name('contact');
 Route::post('/contact', [PageController::class, 'sendContact'])->name('contact.send');
+
+Route::middleware('auth')->group(function () {
+    Route::get('/courses/{course:slug}/lessons/{lesson}/attachment', LessonAttachmentController::class)
+        ->name('lessons.attachment');
+});
 
 /*
 |--------------------------------------------------------------------------

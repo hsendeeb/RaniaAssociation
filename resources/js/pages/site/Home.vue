@@ -7,7 +7,7 @@ import SectionHeading from '@/components/site/SectionHeading.vue';
 import SiteLayout from '@/layouts/site/SiteLayout.vue';
 import type { Category, Course, Instructor } from '@/types/site';
 import { Head, Link } from '@inertiajs/vue3';
-import { ArrowLeft, BookOpen, Layers, ShieldCheck, Sparkles, UserCog, Users } from 'lucide-vue-next';
+import { ArrowLeft, BookOpen, FileText, GraduationCap, Layers, ShieldCheck, Sparkles, Users } from 'lucide-vue-next';
 
 defineOptions({ layout: SiteLayout });
 
@@ -21,9 +21,9 @@ const props = defineProps<{
 
 const statCards = [
     { label: 'دورة منشورة', value: props.stats.courses, icon: BookOpen },
-    { label: 'درس تعليمي', value: props.stats.lessons, icon: Layers },
+    { label: 'درس تعليمي', value: props.stats.lessons, icon: FileText },
     { label: 'طالب مسجّل', value: props.stats.students, icon: Users },
-    { label: 'مدرّب خبير', value: props.stats.instructors, icon: UserCog },
+    { label: 'مدرّب خبير', value: props.stats.instructors, icon: GraduationCap },
 ];
 </script>
 
@@ -84,31 +84,47 @@ const statCards = [
         </Container>
     </section>
 
-    <!-- Stats -->
-    <section class="border-y border-border bg-card">
-        <Container class="grid grid-cols-2 gap-6 py-10 md:grid-cols-4">
-            <div v-for="stat in statCards" :key="stat.label" class="flex items-center gap-4">
-                <span class="flex size-12 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-700">
-                    <component :is="stat.icon" class="size-6" />
-                </span>
-                <div>
-                    <p class="text-2xl font-extrabold text-foreground">{{ stat.value }}</p>
-                    <p class="text-sm text-muted-foreground">{{ stat.label }}</p>
+    <!-- Stats Marquee -->
+    <section aria-label="إحصائيات المنصة" class="border-y border-border bg-card">
+        <div class="stats-marquee relative overflow-hidden py-7 sm:py-8" dir="ltr">
+            <div class="stats-marquee-track flex w-max items-center">
+                <div v-for="group in 2" :key="group" class="flex shrink-0 items-center" :aria-hidden="group > 1 ? 'true' : undefined">
+                    <template v-for="repeat in 2" :key="`${group}-${repeat}`">
+                        <div
+                            v-for="stat in statCards"
+                            :key="`${group}-${repeat}-${stat.label}`"
+                            dir="rtl"
+                            :aria-hidden="group === 1 && repeat > 1 ? 'true' : undefined"
+                            class="flex shrink-0 items-center gap-3.5 border-e border-border/70 px-8 sm:px-12"
+                        >
+                            <component :is="stat.icon" class="size-5 shrink-0 text-brand-700 dark:text-brand-400" :stroke-width="1.75" aria-hidden="true" />
+                            <div class="flex items-baseline gap-2.5">
+                                <span dir="ltr" class="text-2xl font-extrabold tracking-tight text-foreground tabular-nums">+{{ stat.value }}</span>
+                                <span class="whitespace-nowrap text-sm font-medium text-muted-foreground">{{ stat.label }}</span>
+                            </div>
+                        </div>
+                    </template>
                 </div>
             </div>
-        </Container>
+        </div>
     </section>
 
     <!-- Categories -->
     <section v-if="props.categories.length" class="py-16 sm:py-20">
         <Container>
             <SectionHeading eyebrow="التصنيفات" title="استكشف مجالات التعلّم" description="اختر المجال الذي يناسب اهتمامك وابدأ رحلتك التعليمية." />
-            <div class="mt-10 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+
+            <div
+                role="region"
+                aria-label="التصنيفات"
+                tabindex="0"
+                class="categories-slider -mx-4 mt-8 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-px-4 px-4 py-2 sm:-mx-6 sm:scroll-px-6 sm:px-6 lg:mx-0 lg:mt-10 lg:grid lg:grid-cols-4 lg:overflow-visible lg:p-0"
+            >
                 <Link
                     v-for="category in props.categories"
                     :key="category.id"
                     :href="route('courses.index', { category: category.slug })"
-                    class="group rounded-2xl border border-border bg-card p-5 transition duration-300 hover:-translate-y-1 hover:border-brand-300 hover:shadow-lg"
+                    class="group w-[72%] shrink-0 snap-start rounded-2xl border border-border bg-card p-5 transition duration-300 hover:-translate-y-1 hover:border-brand-300 hover:shadow-lg sm:w-[44%] md:w-[36%] lg:w-auto lg:shrink"
                 >
                     <span
                         class="flex size-11 items-center justify-center rounded-xl bg-brand-50 text-brand-700 transition group-hover:bg-brand-600 group-hover:text-white"
@@ -192,3 +208,59 @@ const statCards = [
         </Container>
     </section>
 </template>
+
+<style scoped>
+.categories-slider {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    -webkit-overflow-scrolling: touch;
+}
+
+.categories-slider::-webkit-scrollbar {
+    display: none;
+}
+
+.stats-marquee {
+    -webkit-mask-image: linear-gradient(to right, transparent, black 6%, black 94%, transparent);
+    mask-image: linear-gradient(to right, transparent, black 6%, black 94%, transparent);
+}
+
+.stats-marquee-track {
+    animation: stats-marquee 40s linear infinite;
+    will-change: transform;
+}
+
+.stats-marquee:hover .stats-marquee-track,
+.stats-marquee:focus-within .stats-marquee-track {
+    animation-play-state: paused;
+}
+
+@keyframes stats-marquee {
+    from {
+        transform: translate3d(0, 0, 0);
+    }
+    to {
+        transform: translate3d(-50%, 0, 0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .stats-marquee {
+        -webkit-mask-image: none;
+        mask-image: none;
+    }
+
+    .stats-marquee-track {
+        animation: none;
+        width: 100%;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 1.5rem 0;
+    }
+
+    .stats-marquee-track > div:nth-child(n + 2),
+    .stats-marquee-track > div > div:nth-child(n + 5) {
+        display: none;
+    }
+}
+</style>

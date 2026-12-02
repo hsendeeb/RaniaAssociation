@@ -82,6 +82,7 @@ class CourseController extends Controller
             $course->load([
                 'lessons' => fn ($query) => $query->where('is_published', true),
             ]);
+            $course->lessons->each->setRelation('course', $course);
         }
 
         $relatedCourses = Course::query()
