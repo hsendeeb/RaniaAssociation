@@ -5,12 +5,15 @@ namespace Tests\Feature;
 use App\Enums\StudentStatus;
 use App\Filament\Resources\Courses\Pages\CreateCourse;
 use App\Filament\Resources\Courses\Pages\EditCourse;
+use App\Filament\Resources\Courses\RelationManagers\LessonsRelationManager;
 use App\Filament\Resources\Lessons\Pages\CreateLesson;
 use App\Filament\Resources\Students\Pages\CreateStudent;
 use App\Models\Course;
 use App\Models\Instructor;
+use App\Models\Lesson;
 use App\Models\Student;
 use App\Models\User;
+use Filament\Actions\CreateAction;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
@@ -196,6 +199,38 @@ class AdminPanelTest extends TestCase
         Livewire::actingAs($otherTeacher)
             ->test(EditCourse::class, ['record' => $course->getRouteKey()])
             ->assertNotFound();
+    }
+
+    public function test_teacher_can_view_and_add_lessons_from_the_course_page(): void
+    {
+        Filament::setCurrentPanel(Filament::getPanel('admin'));
+
+        $teacher = User::factory()->create(['is_teacher' => true]);
+        $instructor = Instructor::factory()->create(['user_id' => $teacher->id]);
+        $course = Course::factory()->create(['instructor_id' => $instructor->id]);
+        $existingLesson = Lesson::factory()->create([
+            'course_id' => $course->id,
+            'title' => 'درس موجود',
+        ]);
+
+        Livewire::actingAs($teacher)
+            ->test(LessonsRelationManager::class, [
+                'ownerRecord' => $course,
+                'pageClass' => EditCourse::class,
+            ])
+            ->assertCanSeeTableRecords([$existingLesson])
+            ->assertFormFieldDoesNotExist('course_id')
+            ->callTableAction(CreateAction::class, data: [
+                'title' => 'درس جديد',
+                'position' => 2,
+                'is_published' => true,
+            ])
+            ->assertHasNoTableActionErrors();
+
+        $this->assertDatabaseHas('lessons', [
+            'course_id' => $course->id,
+            'title' => 'درس جديد',
+        ]);
     }
 
     public function test_teacher_can_create_a_lesson_for_their_own_course(): void

@@ -12,27 +12,14 @@ use Filament\Schemas\Schema;
 
 class LessonForm
 {
-    public static function configure(Schema $schema): Schema
+    public static function configure(Schema $schema, bool $includeCourseField = true): Schema
     {
         return $schema
             ->components([
                 Section::make('بيانات الدرس')
                     ->columns(2)
                     ->components([
-                        Select::make('course_id')
-                            ->label('الدورة')
-                            ->relationship('course', 'title', function ($query) {
-                                $user = auth()->user();
-
-                                if ($user && $user->is_teacher && ! $user->is_admin) {
-                                    $query->where('instructor_id', $user->instructor?->id);
-                                }
-
-                                return $query;
-                            })
-                            ->searchable()
-                            ->preload()
-                            ->required(),
+                        ...($includeCourseField ? [static::courseField()] : []),
                         TextInput::make('title')
                             ->label('العنوان')
                             ->required()
@@ -70,5 +57,23 @@ class LessonForm
                             ->default(true),
                     ]),
             ]);
+    }
+
+    protected static function courseField(): Select
+    {
+        return Select::make('course_id')
+            ->label('الدورة')
+            ->relationship('course', 'title', function ($query) {
+                $user = auth()->user();
+
+                if ($user && $user->is_teacher && ! $user->is_admin) {
+                    $query->where('instructor_id', $user->instructor?->id);
+                }
+
+                return $query;
+            })
+            ->searchable()
+            ->preload()
+            ->required();
     }
 }
